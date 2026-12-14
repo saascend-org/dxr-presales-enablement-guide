@@ -25,6 +25,8 @@ def inline(m):
 
 body, n = re.subn(r'src="img/([^"]+)"', inline, body)
 body = body.replace(' loading="lazy"', '')
+# On GitHub, link the sales guide copy beside this one rather than the claude.ai artifact.
+body = body.replace('https://claude.ai/artifact/Xc5ra9JFsjgaa4h5vqyBUn', 'sales/')
 mermaid = ('<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>\n'
            '<script>mermaid.initialize({startOnLoad:true,theme:window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"neutral"});</script>')
 doc = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
@@ -35,3 +37,16 @@ doc = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(doc)
 print(f'inlined {n} images -> {OUT} ({OUT.stat().st_size // 1024} KB)')
+
+# Sales user guide (14 Dec 2026): ../build/presales/guide/sales/index.html + its img/ -> build/sales.plain.html.
+SALES = HERE.parent / 'build' / 'presales' / 'guide' / 'sales'
+sbody = (SALES / 'index.html').read_text()
+def sinline(m):
+    f = SALES / 'img' / pathlib.Path(m.group(1)).name
+    mime = 'image/png' if f.suffix == '.png' else 'image/jpeg'
+    return 'src="data:%s;base64,%s"' % (mime, base64.b64encode(f.read_bytes()).decode())
+sbody, sn = re.subn(r'src="img/([^"]+)"', sinline, sbody)
+sbody = sbody.replace(' loading="lazy"', '')
+SOUT = HERE / 'build' / 'sales.plain.html'
+SOUT.write_text(sbody)
+print(f'inlined {sn} images -> {SOUT} ({SOUT.stat().st_size // 1024} KB)')

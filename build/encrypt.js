@@ -21,13 +21,16 @@ if (!PASSWORD) { console.error('usage: node build/encrypt.js -   (password on st
 const ITER = 600000;
 
 const T = {
-  title: "Pre-Sales in Salesforce",
-  sub: "How Pre-Sales requests, triage and KPIs work in Salesforce. Enter the access password to continue.",
+  title: process.env.GATE_TITLE || "Pre-Sales in Salesforce",
+  sub: process.env.GATE_SUB || "How Pre-Sales requests, triage and KPIs work in Salesforce. Enter the access password to continue.",
   foot: "Do not forward this link or the password.",
 };
 const ROOT = path.join(__dirname, "..");
-const SRC = path.join(ROOT, "build", "index.plain.html");
-const OUT = path.join(ROOT, "index.html");
+// GATE_NAME=sales builds build/sales.plain.html into sales/index.html (assets one level up).
+const NAME = process.env.GATE_NAME || "";
+const SRC = path.join(ROOT, "build", NAME ? `${NAME}.plain.html` : "index.plain.html");
+const OUT = NAME ? path.join(ROOT, NAME, "index.html") : path.join(ROOT, "index.html");
+const UP = NAME ? "../" : "";
 
 const plain = fs.readFileSync(SRC);
 const gz    = zlib.gzipSync(plain, { level: 9 });
@@ -47,7 +50,7 @@ const page = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>${T.title}</title>
-<link rel="icon" href="assets/img/dxr-cyber-logo.png">
+<link rel="icon" href="${UP}assets/img/dxr-cyber-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +76,7 @@ button:disabled{opacity:.6;cursor:default}
 </head>
 <body>
 <main class="card">
-  <img src="assets/img/dxr-cyber-logo.png" alt="DXR Cyber" style="width:150px;height:auto;margin:0 0 26px;display:block"><div class="rule"></div>
+  <img src="${UP}assets/img/dxr-cyber-logo.png" alt="DXR Cyber" style="width:150px;height:auto;margin:0 0 26px;display:block"><div class="rule"></div>
   <h1>${T.title}</h1>
   <p class="sub">${T.sub}</p>
   <form id="f" autocomplete="off">
